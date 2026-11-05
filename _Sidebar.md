@@ -1,0 +1,18 @@
+**[Home](Home)**
+
+1. [Setup: depending on AbyssCore](Setup)
+2. [Sides, threads and lifecycle: read this first](Sides-Threads-and-Lifecycle)
+3. [Permissions](Permissions)
+4. [Networking](Networking)
+5. [Synced player data](Synced-Player-Data)
+6. [Corruption](Corruption)
+7. [Damage](Damage)
+8. [Continuous effects](Continuous-Effects)
+9. [Screen overlays](Screen-Overlays)
+10. [Commands](Commands)
+11. [GUI toolkit](GUI-Toolkit)
+12. [GeckoLib](GeckoLib)
+13. [Outside the API package: vanish and config queries](Vanish-and-Config-Queries)
+14. [Complete example: a mana mod](Example-Mana-Mod)
+15. [Limitations, troubleshooting and changelog](Limitations-Troubleshooting-and-Changelog)
+16. [Quick reference](Quick-Reference)
