@@ -3,7 +3,7 @@
 Each mod gets **one channel**, and packets are **plain records**. The same code works on both loaders: behind the
 API is a `SimpleChannel` on Forge and `CustomPacketPayload`s on NeoForge.
 
-## Step 1 — define packets
+## Step 1 - define packets
 
 A packet is a record plus a static `AbyssPacketCodec`. The decoder must read fields in the **same order** the encoder
 wrote them.
@@ -11,7 +11,7 @@ wrote them.
 ```java
 import com.gugas749.abysscore.api.network.AbyssPacketCodec;
 
-/** Server → client: "your mana is now X / Y". */
+/** Server -> client: "your mana is now X / Y". */
 public record ManaSyncPacket(int current, int max) {
     public static final AbyssPacketCodec<ManaSyncPacket> CODEC = AbyssPacketCodec.of(
             (buf, pkt) -> {
@@ -21,7 +21,7 @@ public record ManaSyncPacket(int current, int max) {
             buf -> new ManaSyncPacket(buf.readVarInt(), buf.readVarInt()));
 }
 
-/** Client → server: "cast spell #id at this block". */
+/** Client -> server: "cast spell #id at this block". */
 public record CastSpellPacket(int spellId, BlockPos target) {
     public static final AbyssPacketCodec<CastSpellPacket> CODEC = AbyssPacketCodec.of(
             (buf, pkt) -> {
@@ -61,7 +61,7 @@ public record PlayerListPacket(List<UUID> players) {
 }
 ```
 
-## Step 2 — create the channel and register packets
+## Step 2 - create the channel and register packets
 
 ```java
 import com.gugas749.abysscore.api.network.AbyssChannel;
@@ -112,7 +112,7 @@ public MyMod() {
 `name` (the first `s2c`/`c2s` argument) becomes the packet id `modid:name` on NeoForge. Forge ignores it and uses
 the registration order.
 
-## Step 3 — handlers
+## Step 3 - handlers
 
 A handler is `(packet, AbyssPacketContext ctx) -> void`.
 
@@ -160,22 +160,22 @@ public final class MyClientHandlers {
 }
 ```
 
-## Step 4 — send
+## Step 4 - send
 
 ```java
-// Server → one player
+// Server -> one player
 MyPackets.CHANNEL.sendToPlayer(serverPlayer, new ManaSyncPacket(50, 100));
 
-// Server → every online player
+// Server -> every online player
 MyPackets.CHANNEL.sendToAll(new WeatherEventPacket(...));
 
-// Server → everyone who can see this entity (NOT the entity itself)
+// Server -> everyone who can see this entity (NOT the entity itself)
 MyPackets.CHANNEL.sendToTracking(bossEntity, new BossPhasePacket(2));
 
-// Server → everyone who can see this entity AND the entity itself, if it's a player
+// Server -> everyone who can see this entity AND the entity itself, if it's a player
 MyPackets.CHANNEL.sendToTrackingAndSelf(player, new AuraPacket(player.getUUID(), true));
 
-// Client → server
+// Client -> server
 MyPackets.CHANNEL.sendToServer(new CastSpellPacket(3, hitPos));
 ```
 

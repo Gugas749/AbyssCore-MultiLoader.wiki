@@ -58,7 +58,7 @@ ticks). Effects with infinite duration are applied once and left alone.
 | `getContinuousEffects(UUID)` | Read-only copy of the registered instances |
 | `onEntityTick`, `onPlayerLeave`, `onEntityLeaveLevel` | Internal: called by AbyssCore's loader listeners |
 
-**Example — an item that gives effects while held:**
+**Example - an item that gives effects while held:**
 
 ```java
 // in a server player tick handler

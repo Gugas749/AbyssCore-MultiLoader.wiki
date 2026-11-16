@@ -8,7 +8,7 @@ import com.gugas749.abysscore.api.overlay.AbyssOverlaySpec;
 import com.gugas749.abysscore.api.overlay.AbyssScreenOverlay;
 ```
 
-## What it looks like — `AbyssOverlaySpec`
+## What it looks like - `AbyssOverlaySpec`
 
 ```java
 AbyssOverlaySpec.tint(0xAA0000, 0.25f)         // whole screen, red, 25% opacity
@@ -22,14 +22,14 @@ AbyssOverlaySpec.vignette(0x5A0080, 0.6f)      // edges only, purple, 60%
 | `tint(rgb, alpha)` | `Style.TINT`: fills the whole screen |
 | `vignette(rgb, alpha)` | `Style.VIGNETTE`: dark gradient on the edges, clear center |
 | `rgb` | `0xRRGGBB`. Any alpha byte you pass is dropped. |
-| `alpha` | Max opacity, 0.0–1.0 (clamped) |
+| `alpha` | Max opacity, 0.0-1.0 (clamped) |
 | `.fade(inTicks, outTicks)` | Default is `fade(5, 10)`. 20 ticks = 1 s. |
 | `.scaleWithAmplifier()` | Strength follows the effect level. Only used by `bindEffect`. |
 
 The spec is an immutable record: every method returns a new copy. Its fields are `color()`, `maxAlpha()`, `style()`,
 `fadeInTicks()`, `fadeOutTicks()` and `ampScaling()`.
 
-## 1. Effect → overlay
+## 1. Effect -> overlay
 
 Shown for as long as the player has the effect. **No packets involved**: the client reads its own effects every
 frame, so **this must be called on BOTH sides**.
@@ -74,7 +74,7 @@ modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() ->
 Binding the same effect again replaces its spec. With a fade-out set, the overlay also fades as the effect's last
 ticks run out (infinite effects don't fade).
 
-## 2. Damage type → flash
+## 2. Damage type -> flash
 
 ```java
 AbyssScreenOverlay.bindDamageType(MyDamageTypes.CURSE,
@@ -118,3 +118,36 @@ for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos)
 
 `AbyssOverlayRenderer` (client) and `ScreenOverlayPacket` are internal. AbyssCore draws the overlays after the HUD,
 and you never call them yourself.
+
+
+## Voices - `AbyssVoices` (screen whispers)
+
+Short whispers that fade in, drift a little and fade out at random places on a player's screen, with a low cave
+sound (AbyssMagic's corruption "voices", here usable for anything: a curse, a haunted area, a boss taunting).
+
+```java
+import com.gugas749.abysscore.api.voices.AbyssVoiceSpec;
+import com.gugas749.abysscore.api.voices.AbyssVoices;
+
+AbyssVoices.send(player, AbyssVoiceSpec.DEFAULT);                         // one random built-in whisper, dark purple
+AbyssVoices.send(players, AbyssVoiceSpec.of("they are watching")
+        .withCount(5).withColor(0xC0182E).withInterval(10));               // 5 red voices, half a second apart
+AbyssVoices.send(player, AbyssVoiceSpec.DEFAULT.withLines(List.of("run", "do not look back")).withScale(1f, 2.5f));
+if (AbyssVoices.roll(player, 0.05f)) AbyssVoices.send(player, AbyssVoiceSpec.DEFAULT);   // a 5% chance (e.g. per check)
+AbyssVoices.clear(player);                                                 // also drops the ones still waiting
+```
+
+| `AbyssVoiceSpec` | Default | |
+|---|---|---|
+| `lines` | empty | Texts; each voice picks one. Empty = the 16 built-in whispers (`abysscore.voice.0..15`, translated per player) |
+| `count` | 1 | 1-64 |
+| `color` | `0x5A1488` | `0xRRGGBB`; the shadow is a darker shade of it |
+| `lifeTicks` | 90 | How long each one stays (it fades in and out within it) |
+| `minScale`, `maxScale` | 0.75, 1.6 | Text size range (random per voice) |
+| `interval` | 0 | Ticks between voices (0 = all at once) |
+| `sound` | true | A cave sound with each voice |
+
+Client: `AbyssVoicesClient.show(spec)` (this client only), `clear()`, `active()`. Voices are hidden with F1.
+Staff: the **Voices** tab of the AbyssCore menu (targets: everyone or one player; text, count, colour + presets, size,
+random size, stay time, gap, sound; Preview shows them only to you) and `/abysscore voices <targets> [count] [RRGGBB]
+[text|text...]`, `/abysscore voices clear <targets>` (ADMIN).

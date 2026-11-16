@@ -16,7 +16,7 @@ Higher levels include the lower ones: `ADMIN.isAtLeast(MODERATOR) == true`.
 
 Levels are saved in `config/abysscore/abysscore_permissions.json`.
 
-## Server-side checks — `AbyssPermissionHandler`
+## Server-side checks - `AbyssPermissionHandler`
 
 ```java
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
@@ -68,14 +68,14 @@ ran it" must check that itself:
 ```java
 .requires(src -> AbyssPermissionHandler.sourceHas(src, AbyssPermissionLevel.MODERATOR))
 .executes(ctx -> {
-    ServerPlayer self = ctx.getSource().getPlayerOrException();   // console → "a player is required" error
+    ServerPlayer self = ctx.getSource().getPlayerOrException();   // console -> "a player is required" error
     ...
 })
 ```
 
 Commands that take a `<player>` argument (`/mymod heal <target>`) work from the console as they are.
 
-## Client-side checks — `AbyssClientPermission`
+## Client-side checks - `AbyssClientPermission`
 
 The client knows its own level, as last sent by the server. Use it to hide buttons or refuse to open staff screens.
 **Never use it for security.**

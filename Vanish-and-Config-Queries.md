@@ -16,7 +16,7 @@ VanishManager.isActive(player, VanishOption.NO_PICKUP);   // vanished AND that o
 VanishManager.getOption(uuid, VanishOption.MOBS_IGNORE);
 ```
 
-**Example — don't reveal vanished staff in your mod's player list packet:**
+**Example - don't reveal vanished staff in your mod's player list packet:**
 
 ```java
 List<UUID> visible = server.getPlayerList().getPlayers().stream()

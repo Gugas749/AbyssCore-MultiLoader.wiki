@@ -24,9 +24,19 @@ Most bugs with this API come from one of these rules.
 | `AbyssCorruption.get/data` | ✅ | ✅ | Same as above |
 | `AbyssCorruption.set/add/reset/addProgress` | ✅ | ❌ | |
 | `AbyssDamage.deal` | ✅ | ❌ | |
-| `AbyssEffectHandler.*` | ✅ | — | Register on the server (refreshing only runs there) |
+| `AbyssEffectHandler.*` | ✅ | - | Register on the server (refreshing only runs there) |
 | `AbyssScreenOverlay.bindEffect/unbindEffect` | ✅ | ✅ | **Call on both sides.** The client draws it. |
 | `AbyssDamageSources.*` | ✅ | ✅ | Needs a `Level` (the damage itself is dealt on the server) |
-| `AbyssScreenOverlay.bindDamageType` | ✅ | — | Server-side trigger; calling it on both sides is harmless |
+| `AbyssScreenOverlay.bindDamageType` | ✅ | - | Server-side trigger; calling it on both sides is harmless |
 | `AbyssScreenOverlay.show/clear` | ✅ | ❌ | Sends a packet |
+| `AbyssVfx.*` | ✅ | ❌ | Sends a packet. Client-only effects: `AbyssVfxClient.spawn(spec)` |
+| `AbyssVfxClient.*`, `VfxInstance`, `VfxCanvas` | ❌ | ✅ | Register custom effect types on the client |
+| `AbyssCinematics.*` | ✅ | ❌ | Sends a packet (`schedule` runs on the server thread) |
+| `AbyssCinematic`, `Keyframes`, `CinematicText` | ✅ | ✅ | Plain data |
+| `AbyssCinematicsClient.*` | ❌ | ✅ | Plays / queries cinematics on this client |
+| `AbyssSky.*` | ✅ | ❌ | Personal skies send a packet; dimension skies and presets are saved on the server |
+| `AbyssSkySpec` | ✅ | ✅ | Plain data |
+| `AbyssSkyClient.*` | ❌ | ✅ | What the server sent, plus a local preview |
+| `AbyssWeather.*` | ✅ | ❌ | Saved on the server; the visuals are synced to everyone |
+| `AbyssVoices.*` | ✅ | ❌ | Sends a packet. Client-only: `AbyssVoicesClient.show(spec)` |
 | GUI toolkit (`api.gui.*`) | ❌ | ✅ | Client only |

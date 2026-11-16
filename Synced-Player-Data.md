@@ -103,13 +103,13 @@ if (player.tickCount % 20 == 0 || regen.current() == regen.max()) {
 | `id()`, `defaultValue()` | both | |
 | `all()` *(static)* | both | Read-only map of every registered attachment |
 | `byId(ResourceLocation)` *(static)* | both | Look one up, or `null` |
-| `onPlayerClone/onLogin/onRespawn/onChangeDimension/onClientLogout` | — | Internal: called by AbyssCore's loader listeners |
+| `onPlayerClone/onLogin/onRespawn/onChangeDimension/onClientLogout` | - | Internal: called by AbyssCore's loader listeners |
 
 ## Low-level helpers
 
 | Class | Use |
 |---|---|
-| `AttachmentNbt.encode(codec, value, id)` | Value → `{"v": <tag>}` `CompoundTag`. Errors are logged, not thrown. |
+| `AttachmentNbt.encode(codec, value, id)` | Value -> `{"v": <tag>}` `CompoundTag`. Errors are logged, not thrown. |
 | `AttachmentNbt.decode(codec, tag, fallback, id)` | The reverse. Returns `fallback` if missing or unreadable. |
 | `AttachmentStorage<T>` | The interface each loader implements (`get`/`set` on a `Player`). You don't need it. |
 | `SyncAttachmentPacket`, `SyncAttachmentClientHandler` | Internal sync packet. Never send it yourself. |

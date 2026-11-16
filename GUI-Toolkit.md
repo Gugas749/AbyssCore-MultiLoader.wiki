@@ -12,10 +12,12 @@ com.gugas749.abysscore.api.gui
 ├── layout   AbyssLayout (column / row / grid), AbyssSized
 ├── dialog   AbyssDialog (alert / confirm / confirmDanger / input)
 ├── render   AbyssDraw (nineSlice, sprite, outline, stars, sectionTitle, trimmed)
-└── theme    AbyssTheme (sprites + colors)
+├── theme    AbyssTheme (sprites + colors)
+└── hud      AbyssHud, AbyssHudElement, HudSetting, HudEditorScreen (movable HUD + layout editor, §14.9),
+             HudPlacement, HudAnchor, HudPositioning, HudBounds, HudBox, HudLayoutMath (plain maths)
 ```
 
-## 11.1 Screens — `AbyssPanelScreen`
+## 14.1 Screens - `AbyssPanelScreen`
 
 ```
 ┌─ TITLE ─────────────────────── STAFF ✕ ┐
@@ -63,6 +65,7 @@ Minecraft.getInstance().setScreen(new SpellbookScreen());
 | `selectTab(int)` | Switch tab from code |
 | `panelX, panelY, panelW, panelH` | The panel's current rectangle (protected) |
 | `renderPanel(g, mx, my, pt)` | Override to draw extra things under the widgets (call `super` first) |
+| `backgroundDim()` | ARGB drawn over the world behind the panel (default `0x90000000`). Lower it to keep the world visible, e.g. for a live preview. |
 | `parent` | The parent screen, or `null` |
 
 Behavior you get for free:
@@ -72,7 +75,7 @@ Behavior you get for free:
 - No vanilla blur on 1.21.1, so it looks the same as 1.20.1.
 - The header always shows a **STAFF** badge.
 
-## 11.2 Tabs — `AbyssTab` and `TabContext`
+## 14.2 Tabs - `AbyssTab` and `TabContext`
 
 ```java
 public interface AbyssTab {
@@ -80,6 +83,7 @@ public interface AbyssTab {
     void init(TabContext ctx);                                                     // build widgets
     default void tick(TabContext ctx) {}                                           // 20×/s while visible
     default void render(GuiGraphics g, TabContext ctx, int mx, int my, float pt) {} // drawn BEFORE widgets
+    default void renderAfter(GuiGraphics g, TabContext ctx, int mx, int my, float pt) {} // drawn AFTER widgets (0.2.0)
     static AbyssTab of(Component title, Consumer<TabContext> init) { ... }         // tab without a class
 }
 ```
@@ -163,7 +167,7 @@ public void render(GuiGraphics g, TabContext ctx, int mouseX, int mouseY, float 
 }
 ```
 
-## 11.3 Widgets
+## 14.3 Widgets
 
 All widgets are normal vanilla `AbstractWidget`s, so `active`, `visible`, `setTooltip(...)` and so on all work.
 Positions passed to constructors can be `0, 0` when a layout places them.
@@ -191,10 +195,10 @@ t.getValue();
 t.setValue(true);     // from code: does NOT call onChange (that's only for clicks)
 ```
 
-### `AbyssSlider` (always 0.0–1.0 inside, you convert)
+### `AbyssSlider` (always 0.0-1.0 inside, you convert)
 
 ```java
-// 0–128 radius
+// 0-128 radius
 new AbyssSlider(x, y, 150, radius / 128.0,
         v -> Component.literal("Radius: " + (int) (v * 128)),   // label, updated live
         v -> radius = (int) (v * 128));                         // called on every change
@@ -204,7 +208,7 @@ new AbyssSlider(x, y, 150, chance / 100.0,
         v -> Component.literal("Chance: " + (Math.round(v * 20) * 5) + "%"),
         v -> chance = Math.round(v * 20) * 5);
 
-slider.getValue();   // 0.0–1.0
+slider.getValue();   // 0.0-1.0
 ```
 
 ### `AbyssTextField` (Abyss frame around a vanilla `EditBox`)
@@ -287,7 +291,7 @@ new AbyssTabButton(x, y, 80, Component.literal("General"), () -> current == 0, (
 
 `AbyssTabButton.HEIGHT = 18`. It asks the supplier "am I selected?" every frame.
 
-## 11.4 Layout — `AbyssLayout`
+## 14.4 Layout - `AbyssLayout`
 
 Widgets are positioned **immediately when added**, with no "arrange later" step. `add` returns the same widget, so
 you can chain it with `ctx.add`.
@@ -334,7 +338,7 @@ bar.add(ctx.add(new AbyssButton(0, 0, w, Component.literal("Apply"), b -> apply(
 AbyssCore uses its own layout instead of vanilla's `LinearLayout`/`GridLayout` because those were rewritten in 1.20.2
 and behave differently between the two versions.
 
-## 11.5 Dialogs — `AbyssDialog`
+## 14.5 Dialogs - `AbyssDialog`
 
 Pop-ups drawn over the screen that opened them. Closing (button or Esc) goes back to the parent, and **the callback
 runs after that**, so a callback may open another screen or dialog. **Enter = confirm.**
@@ -366,7 +370,7 @@ ctx.open(AbyssDialog.input(screen, Component.literal("Rename"),
 The message wraps automatically. The input is limited to 128 characters. Any `Screen` works as `parent`, not only an
 `AbyssPanelScreen`.
 
-## 11.6 Drawing — `AbyssDraw`
+## 14.6 Drawing - `AbyssDraw`
 
 | Method | Description |
 |---|---|
@@ -376,6 +380,9 @@ The message wraps automatically. The input is limited to 128 characters. Any `Sc
 | `stars(g, x, y, w, h, seed)` | Faint "void" stars. Same seed = same positions every frame. |
 | `sectionTitle(g, font, text, x, y)` | Heading in `AbyssTheme.TITLE` color, with shadow |
 | `trimmed(font, text, maxWidth)` | Text cut with "…", keeping colors and styles. Returns `FormattedCharSequence`. |
+| `gradientH(g, x0, y0, x1, y1, leftArgb, rightArgb)` | Horizontal gradient (vanilla only has vertical ones) |
+| `vignette(g, w, h, rgb, depth, strength)` | Screen edges darkened towards `rgb` over `depth` px (what cinematics use) |
+| `mix(argbA, argbB, t)` | Mixes two ARGB colours |
 
 ```java
 // A custom framed box inside a tab
@@ -407,7 +414,7 @@ Nine-slice rule for your own art: only the four **corners** (`border` × `border
 along their length and the middle is repeated both ways, so an ornament that must appear once has to fit in a
 corner.
 
-## 11.7 Theme — `AbyssTheme`
+## 14.7 Theme - `AbyssTheme`
 
 **Colors (ARGB):**
 
@@ -455,7 +462,7 @@ positions.
 | `gui.abysscore.list.empty` | Default `AbyssScrollList` empty text |
 | `message.abysscore.no_permission` | Chat message from `AbyssPermissionHandler.require` (`%s` = the level) |
 
-## 11.8 Opening screens: three common ways
+## 14.8 Opening screens: three common ways
 
 **From a server packet** (the server decides, e.g. after a permission check):
 
@@ -492,6 +499,143 @@ while (MyKeys.OPEN_SPELLBOOK.consumeClick()) {
 
 ```java
 public SpellDetailScreen(Screen parent, SpellEntry spell) {
-    super(Component.literal(spell.name()), parent);   // Close/Esc → back to parent
+    super(Component.literal(spell.name()), parent);   // Close/Esc -> back to parent
 }
 ```
+
+## 14.9 Movable HUDs - `AbyssHud` (since 0.1.1)
+
+A HUD players can **move, resize, hide and configure** in game, with no editor code in your mod. AbyssCore draws your
+elements where they belong and runs the layout editor; your mod keeps **what** is drawn (look, labels, values) and
+**where it is saved** (your own config file). AbyssOrigins (`/abyssoriginshud`) and AbyssMagic (`/abyssmagic layout`)
+both use it.
+
+The editor: the game under a light fog with every element on it. Drag to move (snaps to the screen edges/centre and to
+the other elements; Shift = free), scroll or pull the corner handle to resize, right-click or the eye to hide (hidden
+elements stay faded so they can come back), arrows nudge (Shift: 5 px), Tab = next element, R = reset the selected
+one. **Every element has a gear button** that opens **its own settings popup**: Visible + Reset, Size, then the
+options that element lists - never another element's. Done / Esc save, Cancel throws everything away, Reset All
+restores the defaults.
+
+```
+AbyssHud (abstract, one per mod)           AbyssHudElement (interface, one per movable part)
+├── title(), elements()                    ├── id(), displayName()
+├── placement(e) / setPlacement(e, p)      ├── bounds(preview)        area at scale 1 around (0, 0)
+├── save() / revert()                      ├── render(g, partialTick, preview)   drawn at (0, 0), already scaled
+├── positioning()  ALIGNED | ORIGIN        ├── defaultPlacement()     HudPlacement.at(...) or auto()
+├── min/maxScale(), scaleStep()            ├── isAvailable()          false = skipped everywhere
+├── accentColor(), renderEditorBackdrop()  ├── autoBox(hud, w, h, preview)   the spot while AUTO
+├── render(g, partialTick)   ← your layer  ├── settings()             List<HudSetting> for the gear popup
+├── openEditor()             ← key/button  └── resetSettings()
+└── editorCommand("name")    ← client command: /name, /name reset
+```
+
+**1. The elements** - an enum works well:
+
+```java
+public enum ManaHudElement implements AbyssHudElement {
+    MANA_BAR;
+
+    @Override public String id() { return "mana_bar"; }
+    @Override public Component displayName() { return Component.translatable("hud.mymod.mana_bar"); }
+    @Override public HudBounds bounds(boolean preview) { return HudBounds.ofSize(82, 9); }
+
+    @Override public void render(GuiGraphics g, float partialTick, boolean preview) {
+        float mana = preview ? 0.75f : ClientMana.fraction();       // sample value in the editor
+        g.fill(0, 0, 82, 9, 0xC0000000);
+        g.fill(1, 1, 1 + (int) (80 * mana), 8, MyConfig.color.argb());
+        if (MyConfig.showNumber) g.drawString(Minecraft.getInstance().font, ClientMana.text(), 86, 1, 0xFFFFFFFF);
+    }
+
+    @Override public HudPlacement defaultPlacement() { return HudPlacement.at(HudAnchor.BOTTOM_CENTER, -91, -50); }
+
+    // Shown in THIS element's gear popup only
+    @Override public List<HudSetting> settings() {
+        return List.of(
+            HudSetting.toggle(Component.translatable("hud.mymod.show_number"),
+                () -> MyConfig.showNumber, v -> MyConfig.showNumber = v),
+            HudSetting.cycle(List.of(BarColor.values()), () -> MyConfig.color, v -> MyConfig.color = v,
+                v -> Component.translatable("hud.mymod.color", v.displayName())));
+    }
+
+    @Override public void resetSettings() { MyConfig.showNumber = true; MyConfig.color = BarColor.BLUE; }
+}
+```
+
+**2. The HUD** - connects the elements to your config. The editor changes the **live** values through
+`setPlacement` and the settings' setters; `save()` writes them (Done / Esc / the `reset` command), `revert()` reloads
+them (Cancel, or the editor closed by anything else):
+
+```java
+public final class MyHud extends AbyssHud {
+    public static final MyHud INSTANCE = new MyHud();
+
+    @Override public Component title() { return Component.translatable("hud.mymod.layout"); }
+    @Override public List<ManaHudElement> elements() { return List.of(ManaHudElement.values()); }
+
+    @Override public HudPlacement placement(AbyssHudElement e) { return MyConfig.placements.get(e.id()); }
+    @Override public void setPlacement(AbyssHudElement e, HudPlacement p) { MyConfig.placements.put(e.id(), p); }
+    @Override public void save()   { MyConfig.write(); }
+    @Override public void revert() { MyConfig.reload(); }
+}
+```
+
+Storing a `HudPlacement` = five values: `anchor` (a `HudAnchor` name, or none for AUTO), `offsetX`, `offsetY`,
+`scale`, `visible`. Keep them in your NeoForge `ModConfigSpec` / Forge `ForgeConfigSpec` / JSON - AbyssCore never
+touches files (it can't use loader config classes from common code, and your players' saved layouts stay where they
+are). If your config already has its own anchor enum, map it: `HudAnchor` is row-major (top row first), so a
+same-order enum maps by `ordinal()`, or by `name()` if the names match.
+
+**3. Hook it up** (client only):
+
+```java
+// Your HUD layer (NeoForge RegisterGuiLayersEvent) or RenderGuiEvent.Post (Forge):
+event.registerAbove(VanillaGuiLayers.HOTBAR, MyMod.id("hud"),
+        (g, delta) -> MyHud.INSTANCE.render(g, delta.getGameTimeDeltaPartialTick(true)));
+
+// A client command (RegisterClientCommandsEvent): /myhud opens the editor, /myhud reset restores the defaults
+event.getDispatcher().register(MyHud.INSTANCE.editorCommand("myhud"));
+// ...or under your own command:  Commands.literal("mymod").then(MyHud.INSTANCE.editorCommand("layout"))
+
+// A key or a button:
+MyHud.INSTANCE.openEditor();
+```
+
+`render` draws nothing while the editor is open (the editor draws the previews itself) or with F1, so you don't need to
+check `mc.screen` yourself.
+
+**Placement rules - `HudPositioning`.** Pick the one your saved numbers mean (it can't change later without
+converting players' configs):
+
+| | The offset moves… | Kept on screen | Good for |
+|---|---|---|---|
+| `ALIGNED` (default) | the element's **box**, lined up with the anchor: `TOP_RIGHT` + (0, 0) = touching the top-right corner | the whole box | panels and bars drawn from their top-left (`HudBounds.ofSize(w, h)`) |
+| `ORIGIN` | the element's **drawing origin** (0, 0 of its bounds) from the anchor point | the origin | things drawn around a centre (`new HudBounds(-13, -13, 13, 13)`) |
+
+**AUTO spot.** `HudPlacement.auto()` (no anchor) means "wherever `autoBox` says", which may depend on other elements
+(`hud.box(otherElement, preview)`), e.g. a bar docked under a panel until the player moves it. Moving an AUTO element
+in the editor pins it to an anchor.
+
+**Settings - `HudSetting`** (all change your live values; the editor's Done / Cancel keep or discard them):
+
+| Factory | Shows |
+|---|---|
+| `toggle(label, get, set)` | a checkbox |
+| `cycle(values, get, set, v -> label)` | a button `label(current)`; left-click next, right-click previous |
+| `choice(title?, values, get, set, v -> name)` | one row per value, the current one framed |
+| `choice(..., (g, v, x, y, w, h) -> preview, w, h)` | the same with a drawn preview per row (e.g. each bar style) |
+| `slider(label, min, max, step, get, set, v -> text)` | a slider |
+
+`settings()` is asked again every frame while the popup is open, so the list may depend on state (AbyssOrigins lists
+the bar styles of the player's current origin). If a setting changes the element's size, return the new size from
+`bounds` - the editor keeps the element on screen.
+
+**Optional overrides on `AbyssHud`:** `positioning()`, `minScale()` / `maxScale()` (default 0.5-2), `scaleStep()`
+(0.05), `accentColor()`, `renderEditorBackdrop(g, w, h)` (your own fog), `editorUnavailableReason()` (non-null =
+the editor refuses to open and shows it, e.g. "you need an origin first"), `shouldRender()` (extra conditions for the
+whole HUD), `onEditorOpened()` / `onEditorClosed()`, `resetAll()` / `resetElement(e)` and `resetMessage()` (the
+`reset` command's feedback).
+
+Lang keys used by the editor (in AbyssCore): `gui.abysscore.hud.*` (hints, Reset All, Reset This, Visible, Size,
+hidden, reset message) plus vanilla `gui.done` / `gui.cancel`. Your mod only provides the title, element names and
+setting labels.

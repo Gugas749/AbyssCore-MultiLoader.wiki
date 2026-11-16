@@ -1,7 +1,8 @@
 # Corruption
 
-A shared **0–100 value per player**, built on `AbyssSyncedAttachment`. AbyssCore stores it, keeps it on death,
-syncs it, and draws a purple HUD bar left of the hotbar while it's above 0. **Your mod** decides what raises it and
+A shared **0-100 value per player**, built on `AbyssSyncedAttachment`. AbyssCore stores it, keeps it on death,
+syncs it, and draws a HUD bar of twisted violet ribbons left of the hotbar while it's above 0 (hidden while a
+cinematic hides the HUD). **Your mod** decides what raises it and
 what it does. For example, AbyssItems' Void Essence raises it slowly and gives Strength/Dodge based on it, and
 AbyssOrigins skills inflict it.
 
@@ -13,7 +14,7 @@ import com.gugas749.abysscore.api.corruption.CorruptionData;
 ## Read (both sides)
 
 ```java
-int level = AbyssCorruption.get(player);               // 0–100
+int level = AbyssCorruption.get(player);               // 0-100
 CorruptionData data = AbyssCorruption.data(player);    // level + progress
 boolean maxed = level >= AbyssCorruption.MAX;          // MAX = 100
 ```
@@ -23,13 +24,13 @@ On the client this returns the local player's last synced value, so you can use 
 ## Write (server)
 
 ```java
-AbyssCorruption.add(target, 5);        // +5 (clamped to 0–100)
+AbyssCorruption.add(target, 5);        // +5 (clamped to 0-100)
 AbyssCorruption.add(target, -10);      // negative lowers it
 AbyssCorruption.set(target, 50);       // set the level (keeps progress)
 AbyssCorruption.reset(target);         // level AND progress back to 0
 ```
 
-## Slow, passive gain — `addProgress`
+## Slow, passive gain - `addProgress`
 
 Call it **once per tick**. After `ticksPerLevel` calls the level goes up by 1. It does nothing at 100, and it only
 sends a packet when something visible changes (not 20 packets per second).
@@ -44,7 +45,7 @@ if (player.getMainHandItem().is(MyItems.CURSED_BLADE.get())) {
 ## `CorruptionData`
 
 ```java
-public record CorruptionData(int level, int progress)   // level clamped 0–100, progress ≥ 0
+public record CorruptionData(int level, int progress)   // level clamped 0-100, progress ≥ 0
 CorruptionData.NONE   // (0, 0)
 CorruptionData.CODEC  // saved as {"corruption": level, "tick_counter": progress}
 ```

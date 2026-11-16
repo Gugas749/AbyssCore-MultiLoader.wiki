@@ -17,7 +17,7 @@ GeckoLib's API differs between versions, so **these classes differ per jar**:
 
 You only implement `registerControllers` (plus the renderer and the usual `Entity` methods).
 
-## Item — NeoForge 1.21.1
+## Item - NeoForge 1.21.1
 
 ```java
 public class RuneStaffItem extends AbyssGeoItem {
@@ -54,7 +54,7 @@ public class RuneStaffRenderer extends GeoItemRenderer<RuneStaffItem> {
 }
 ```
 
-## Item — Forge 1.20.1
+## Item - Forge 1.20.1
 
 ```java
 public class RuneStaffItem extends AbyssGeoItem {
@@ -110,7 +110,7 @@ public class VortexEntity extends AbyssGeoEntity {
     @Override protected void addAdditionalSaveData(CompoundTag tag) {}
 }
 
-// Client: EntityRenderersEvent.RegisterRenderers → event.registerEntityRenderer(MyEntities.VORTEX.get(), VortexRenderer::new)
+// Client: EntityRenderersEvent.RegisterRenderers -> event.registerEntityRenderer(MyEntities.VORTEX.get(), VortexRenderer::new)
 public class VortexRenderer extends GeoEntityRenderer<VortexEntity> {
     public VortexRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath("mymod", "vortex")));

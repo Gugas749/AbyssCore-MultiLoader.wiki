@@ -1,6 +1,6 @@
 # Damage
 
-## Dealing damage — `AbyssDamage`
+## Dealing damage - `AbyssDamage`
 
 ```java
 import com.gugas749.abysscore.api.damages.AbyssDamage;
@@ -18,7 +18,7 @@ It takes a ready `MobEffectInstance` because the effect type is a `Holder<MobEff
 - Duration is in ticks: 20 = 1 second.
 - Amplifier `0` = level I, `1` = level II.
 
-## Damage sources — `AbyssDamageSources`
+## Damage sources - `AbyssDamageSources`
 
 Builds a `DamageSource` from any damage type key, on both versions:
 
@@ -37,14 +37,14 @@ DamageSource e = AbyssDamageSources.source(MyDamageTypes.CURSE, level, arrow, sh
 
 | Method | Direct entity | Causing entity |
 |---|---|---|
-| `source(key, level)` | — | — |
+| `source(key, level)` | - | - |
 | `source(key, level, attacker)` | `attacker` | `attacker` |
 | `source(key, level, directEntity, causingEntity)` | what hit (arrow, fireball) | who's responsible (gets the kill credit) |
 | `corruption(level)` / `corruption(level, attacker)` | same as above, with `CORRUPTION_DAMAGE` | |
 
-All of them throw if the damage type doesn't exist as data (see [your own damage types](#your-own-damage-types--damagetypebuilder)).
+All of them throw if the damage type doesn't exist as data (see [your own damage types](#your-own-damage-types---damagetypebuilder)).
 
-## Built-in damage types — `AbyssDamageTypes`
+## Built-in damage types - `AbyssDamageTypes`
 
 Shipped in the jar as `data/abysscore/damage_type/*.json`:
 
@@ -56,7 +56,7 @@ Shipped in the jar as `data/abysscore/damage_type/*.json`:
 `AbyssDamageTypes.bootstrap(ctx::register)` produces the same two types in datagen. You don't need it, because the
 JSON is already in the jar.
 
-## Your own damage types — `DamageTypeBuilder`
+## Your own damage types - `DamageTypeBuilder`
 
 Damage types are **data** (datapack registry), so you need (1) a key, (2) the JSON, generated or hand-written, and
 (3) `AbyssDamageSources.source(key, ...)` to use it.

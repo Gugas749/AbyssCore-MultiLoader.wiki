@@ -63,10 +63,10 @@ public class MyCommands extends AbyssCommandRegistrar {
 ## Hook it up (once per loader)
 
 ```java
-// NeoForge 1.21.1 — mod constructor
+// NeoForge 1.21.1 - mod constructor
 NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> new MyCommands().registerAll(e.getDispatcher()));
 
-// Forge 1.20.1 — mod constructor
+// Forge 1.20.1 - mod constructor
 MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> new MyCommands().registerAll(e.getDispatcher()));
 ```
 
